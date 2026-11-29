@@ -18,7 +18,61 @@
         <h1>Your Ledger</h1>
       </div>
       <div class="acct-no">ACCT NO. 0042-118</div>
-    </header>
+        </header>
+
+    <section class="account-profile">
+      <div class="profile-item">
+        <span class="label">Account Holder</span>
+        <span id="accountHolder">—</span>
+      </div>
+
+      <div class="profile-item">
+        <span class="label">Account Number</span>
+        <span id="accountNumber">—</span>
+      </div>
+
+      <div class="profile-item">
+        <span class="label">Account Type</span>
+        <span id="accountType">—</span>
+      </div>
+
+      <div class="profile-item">
+        <span class="label">Date Created</span>
+        <span id="dateCreated">—</span>
+      </div>
+
+      <div class="profile-actions">
+  <button id="editProfileBtn" type="button">
+    Edit Profile
+  </button>
+</div>
+    </section>
+    <!-- Edit Account Profile Form -->
+<section id="editProfileForm" class="edit-profile-form" hidden>
+  <h2>Edit Account Profile</h2>
+
+  <div class="form-group">
+    <label for="editAccountHolder">Account Holder</label>
+    <input
+      type="text"
+      id="editAccountHolder"
+      required
+    >
+  </div>
+
+  <div class="form-group">
+    <label for="editAccountType">Account Type</label>
+    <select id="editAccountType">
+      <option value="Savings">Savings</option>
+      <option value="Checking">Checking</option>
+    </select>
+  </div>
+
+  <div class="form-actions">
+    <button id="saveProfileBtn" type="button">Save Changes</button>
+    <button id="cancelProfileBtn" type="button">Cancel</button>
+  </div>
+</section>
 
     <div class="balance-panel">
       <span class="label">Current Balance</span>

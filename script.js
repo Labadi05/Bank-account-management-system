@@ -1,6 +1,22 @@
 import BankAccount from "./bank-account.js";
 
-const myAccount = new BankAccount();
+const myAccount = new BankAccount(
+  "Demo User",
+  "10000001",
+  "Savings"
+);
+// Display account profile information.
+document.getElementById("accountHolder").textContent =
+  myAccount.accountHolder;
+
+document.getElementById("accountNumber").textContent =
+  myAccount.accountNumber;
+
+document.getElementById("accountType").textContent =
+  myAccount.accountType;
+
+document.getElementById("dateCreated").textContent =
+  myAccount.dateCreated.toLocaleDateString();
 
 const STORAGE_KEY = "bankAccountData";
 
@@ -26,6 +42,19 @@ function loadAccountData() {
 
   try {
     const data = JSON.parse(savedData);
+
+    // Restore saved account profile information.
+if (
+  typeof data.accountHolder === "string" &&
+  typeof data.accountNumber === "string" &&
+  ["Savings", "Checking"].includes(data.accountType) &&
+  Number.isFinite(Date.parse(data.dateCreated))
+) {
+  myAccount.accountHolder = data.accountHolder;
+  myAccount.accountNumber = data.accountNumber;
+  myAccount.accountType = data.accountType;
+  myAccount.dateCreated = new Date(data.dateCreated);
+}
 
     if (
       !Array.isArray(data.transactions) ||
@@ -89,12 +118,15 @@ function loadAccountData() {
 
 function saveAccountData() {
   const accountData = {
+    accountHolder: myAccount.accountHolder,
+    accountNumber: myAccount.accountNumber,
+    accountType: myAccount.accountType,
+    dateCreated: myAccount.dateCreated,
     transactions: myAccount.transactions,
   };
 
   localStorage.setItem(STORAGE_KEY, JSON.stringify(accountData));
 }
-
 // Format cents as a dollar amount.
 const fmtCents = (cents) => `$${(cents / 100).toFixed(2)}`;
 
@@ -119,6 +151,13 @@ const exportCsvBtn = document.getElementById("exportCsvBtn");
 const transactionFilter = document.getElementById("transactionFilter");
 const amountSearch = document.getElementById("amountSearch");
 const sortTransactions = document.getElementById("sortTransactions");
+// Connect account profile editing elements.
+const editProfileBtn = document.getElementById("editProfileBtn");
+const editProfileForm = document.getElementById("editProfileForm");
+const editAccountHolder = document.getElementById("editAccountHolder");
+const editAccountType = document.getElementById("editAccountType");
+const saveProfileBtn = document.getElementById("saveProfileBtn");
+const cancelProfileBtn = document.getElementById("cancelProfileBtn");
 
 // Display the account and transaction history.
 function render() {
@@ -258,11 +297,57 @@ function render() {
     : "Withdrawals: —";
 }
 
+
 // Display success and error messages.
 function showStatus(message, kind) {
   statusEl.textContent = message;
   statusEl.className = "status" + (kind ? ` ${kind}` : "");
 }
+
+// Open the account profile editing form.
+editProfileBtn.addEventListener("click", () => {
+  editAccountHolder.value = myAccount.accountHolder;
+  editAccountType.value = myAccount.accountType;
+
+  editProfileForm.hidden = false;
+});
+
+// Cancel profile editing.
+cancelProfileBtn.addEventListener("click", () => {
+  editProfileForm.hidden = true;
+});
+
+// Save updated account profile information.
+saveProfileBtn.addEventListener("click", () => {
+  const newAccountHolder = editAccountHolder.value.trim();
+  const newAccountType = editAccountType.value;
+
+  if (newAccountHolder === "") {
+    showStatus("Account holder name is required.", "error");
+    return;
+  }
+
+  if (!["Savings", "Checking"].includes(newAccountType)) {
+    showStatus("Please select a valid account type.", "error");
+    return;
+  }
+
+  myAccount.accountHolder = newAccountHolder;
+  myAccount.accountType = newAccountType;
+
+  document.getElementById("accountHolder").textContent =
+    myAccount.accountHolder;
+
+  document.getElementById("accountType").textContent =
+    myAccount.accountType;
+
+  saveAccountData();
+
+  editProfileForm.hidden = true;
+
+  showStatus("Account profile updated successfully.", "success");
+});
+
 
 // Handle deposits and withdrawals.
 function handleTransaction(type) {
@@ -364,9 +449,23 @@ amountSearch.addEventListener("input", render);
 sortTransactions.addEventListener("change", render);
 // Display the initial account state.
 // Restore saved account data when the application starts.
+// Restore saved account data when the application starts.
 loadAccountData();
 
-// Display the restored account information.
+// Display the restored account profile.
+document.getElementById("accountHolder").textContent =
+  myAccount.accountHolder;
+
+document.getElementById("accountNumber").textContent =
+  myAccount.accountNumber;
+
+document.getElementById("accountType").textContent =
+  myAccount.accountType;
+
+document.getElementById("dateCreated").textContent =
+  myAccount.dateCreated.toLocaleDateString();
+
+// Display the restored account and transaction history.
 render();
 
 function exportTransactionsToCSV() {

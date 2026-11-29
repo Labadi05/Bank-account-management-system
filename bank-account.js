@@ -1,11 +1,40 @@
 
 export default class BankAccount {
-  constructor() {
-    // Store money in cents to avoid floating-point errors.
-    this.balanceCents = 0;
-    this.transactions = [];
-    this.nextTransactionId = 1;
+ constructor(accountHolder, accountNumber, accountType = "Savings") {
+  // Store account profile information.
+  this.accountHolder = accountHolder;
+  this.accountNumber = accountNumber;
+  this.accountType = accountType;
+  this.dateCreated = new Date();
+  this.validateAccountDetails();
+
+  // Store money in cents to avoid floating-point errors.
+  this.balanceCents = 0;
+  this.transactions = [];
+  this.nextTransactionId = 1;
+}
+
+
+validateAccountDetails() {
+  if (
+    typeof this.accountHolder !== "string" ||
+    this.accountHolder.trim() === ""
+  ) {
+    throw new Error("Account holder name is required.");
   }
+
+  if (
+    typeof this.accountNumber !== "string" ||
+    !/^\d{8}$/.test(this.accountNumber)
+  ) {
+    throw new Error("Account number must contain exactly 8 digits.");
+  }
+
+  if (!["Savings", "Checking"].includes(this.accountType)) {
+    throw new Error("Account type must be Savings or Checking.");
+  }
+}
+
 
   // Convert cents into a dollar amount for the interface.
   get balance() {
