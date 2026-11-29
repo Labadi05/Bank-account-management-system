@@ -99,6 +99,107 @@
     text-align:right;
   }
 
+  /* Account profile */
+.account-profile {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 20px 22px;
+  margin-bottom: 24px;
+  background: rgba(168, 130, 60, 0.08);
+  border: 1px solid var(--paper-line);
+  border-radius: 3px;
+}
+
+.profile-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.profile-item .label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(29, 43, 58, 0.55);
+}
+
+.profile-item span:last-child {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ledger-green);
+  overflow-wrap: anywhere;
+}
+
+/* Edit account profile form */
+.edit-profile-form {
+  padding: 22px;
+  margin-bottom: 24px;
+  background: rgba(168, 130, 60, 0.08);
+  border: 1px solid var(--paper-line);
+  border-radius: 3px;
+}
+
+.edit-profile-form h2 {
+  margin: 0 0 18px;
+  color: var(--ledger-green);
+  font-size: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid var(--paper-line);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.form-actions,
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.form-actions button,
+.profile-actions button {
+  padding: 10px 16px;
+  border: 1px solid var(--ledger-green);
+  border-radius: 3px;
+  background: var(--ledger-green);
+  color: white;
+  cursor: pointer;
+}
+
+.form-actions button:hover,
+.profile-actions button:hover {
+  background: var(--ledger-green-dark);
+}
+
+#cancelProfileBtn {
+  background: transparent;
+  color: var(--ledger-green);
+}
+
   .balance-panel{
     display:flex;
     justify-content: space-between;
@@ -284,6 +385,9 @@
   .ledger-filters {
     grid-template-columns: 1fr;
   }
+  .account-profile {
+  grid-template-columns: 1fr;
+}
 }
 
 

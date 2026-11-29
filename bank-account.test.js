@@ -4,14 +4,14 @@ import assert from "node:assert/strict";
 import BankAccount from "./bank-account.js";
 
 test("a new account starts with a zero balance", () => {
-  const account = new BankAccount();
+  const account = new BankAccount("Test User", "12345678");
 
   assert.equal(account.balanceCents, 0);
   assert.equal(account.transactions.length, 0);
 });
 
 test("deposit increases the account balance", () => {
-  const account = new BankAccount();
+  const account = new BankAccount("Test User", "12345678");
 
   account.deposit(100);
 
@@ -19,7 +19,7 @@ test("deposit increases the account balance", () => {
 });
 
 test("withdrawal decreases the account balance", () => {
-  const account = new BankAccount();
+  const account = new BankAccount("Test User", "12345678");
 
   account.deposit(100);
   account.withdraw(30);
@@ -28,7 +28,7 @@ test("withdrawal decreases the account balance", () => {
 });
 
 test("account rejects a zero deposit", () => {
-  const account = new BankAccount();
+  const account = new BankAccount("Test User", "12345678");
 
   account.deposit(0);
 
@@ -37,7 +37,7 @@ test("account rejects a zero deposit", () => {
 });
 
 test("account rejects a withdrawal greater than its balance", () => {
-  const account = new BankAccount();
+  const account = new BankAccount("Test User", "12345678");
 
   account.deposit(50);
   account.withdraw(100);
@@ -47,7 +47,7 @@ test("account rejects a withdrawal greater than its balance", () => {
 });
 
 test("account rejects amounts with more than two decimal places", () => {
-  const account = new BankAccount();
+  const account = new BankAccount("Test User", "12345678");
 
   account.deposit(10.123);
 
@@ -56,7 +56,7 @@ test("account rejects amounts with more than two decimal places", () => {
 });
 
 test("deposit and withdrawal preserve accurate cents", () => {
-  const account = new BankAccount();
+  const account = new BankAccount("Test User", "12345678");
 
   account.deposit(0.1);
   account.deposit(0.2);
@@ -67,7 +67,7 @@ test("deposit and withdrawal preserve accurate cents", () => {
 
 
 test("each transaction receives a unique ID", () => {
-  const account = new BankAccount();
+  const account = new BankAccount("Test User", "12345678");
 
   account.deposit(100);
   account.withdraw(25);
@@ -79,7 +79,7 @@ test("each transaction receives a unique ID", () => {
 });
 
 test("failed transactions do not create transaction records", () => {
-  const account = new BankAccount();
+  const account = new BankAccount("Test User", "12345678");
 
   account.deposit(100);
   account.withdraw(200);
@@ -90,7 +90,7 @@ test("failed transactions do not create transaction records", () => {
 });
 
 test("transaction history records the correct types and amounts", () => {
-  const account = new BankAccount();
+  const account = new BankAccount("Test User", "12345678");
 
   account.deposit(75);
   account.withdraw(25);
@@ -105,7 +105,7 @@ test("transaction history records the correct types and amounts", () => {
 
 
 test("account rejects deposits that exceed the maximum safe balance", () => {
-  const account = new BankAccount();
+  const account = new BankAccount("Test User", "12345678");
 
   const maximumSafeCents = Number.MAX_SAFE_INTEGER;
 
@@ -125,7 +125,7 @@ test("account rejects deposits that exceed the maximum safe balance", () => {
 
 
 test("listAllDeposits returns only deposit amounts", () => {
-  const account = new BankAccount();
+  const account = new BankAccount("Test User", "12345678");
 
   account.deposit(100);
   account.withdraw(30);
@@ -135,7 +135,7 @@ test("listAllDeposits returns only deposit amounts", () => {
 });
 
 test("listAllWithdrawals returns only withdrawal amounts", () => {
-  const account = new BankAccount();
+  const account = new BankAccount("Test User", "12345678");
 
   account.deposit(100);
   account.withdraw(30);
@@ -145,7 +145,7 @@ test("listAllWithdrawals returns only withdrawal amounts", () => {
 });
 
 test("listAllTransactions includes every transaction", () => {
-  const account = new BankAccount();
+  const account = new BankAccount("Test User", "12345678");
 
   account.deposit(100);
   account.withdraw(30);
@@ -158,7 +158,7 @@ test("listAllTransactions includes every transaction", () => {
 
 
 test("deleting a deposit recalculates the account balance", () => {
-  const account = new BankAccount();
+  const account = new BankAccount("Test User", "12345678");
 
   account.deposit(100);
   account.deposit(50);
@@ -172,7 +172,7 @@ test("deleting a deposit recalculates the account balance", () => {
 });
 
 test("deleting a withdrawal recalculates the account balance", () => {
-  const account = new BankAccount();
+  const account = new BankAccount("Test User", "12345678");
 
   account.deposit(100);
   account.withdraw(30);
@@ -185,7 +185,7 @@ test("deleting a withdrawal recalculates the account balance", () => {
 });
 
 test("deleting a transaction that does not exist changes nothing", () => {
-  const account = new BankAccount();
+  const account = new BankAccount("Test User", "12345678");
 
   account.deposit(100);
 
