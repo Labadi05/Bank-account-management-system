@@ -1,6 +1,9 @@
 import BankAccount from "./bank-account.js";
+import AccountManager from "./account-manager.js";
 
-const myAccount = new BankAccount(
+const accountManager = new AccountManager();
+
+let myAccount = accountManager.createAccount(
   "Demo User",
   "10000001",
   "Savings"
@@ -33,6 +36,7 @@ function isValidTransaction(transaction) {
   );
 }
 
+
 function loadAccountData() {
   const savedData = localStorage.getItem(STORAGE_KEY);
 
@@ -43,86 +47,119 @@ function loadAccountData() {
   try {
     const data = JSON.parse(savedData);
 
-    // Restore saved account profile information.
-if (
-  typeof data.accountHolder === "string" &&
-  typeof data.accountNumber === "string" &&
-  ["Savings", "Checking"].includes(data.accountType) &&
-  Number.isFinite(Date.parse(data.dateCreated))
-) {
-  myAccount.accountHolder = data.accountHolder;
-  myAccount.accountNumber = data.accountNumber;
-  myAccount.accountType = data.accountType;
-  myAccount.dateCreated = new Date(data.dateCreated);
+    // Migrate existing single-account data to the new format.
+if (!Array.isArray(data.accounts) && data.accountNumber) {
+  data.accounts = [data];
+  data.activeAccountNumber = data.accountNumber;
 }
 
-    if (
-      !Array.isArray(data.transactions) ||
-      !data.transactions.every(isValidTransaction) ||
-      new Set(data.transactions.map((transaction) => transaction.id)).size !==
-        data.transactions.length
-    ) {
-      console.error("Saved account data contains invalid transactions.");
+    if (!Array.isArray(data.accounts)) {
+      console.error("Saved account data is invalid.");
       return;
     }
 
-    // Restore transactions and convert saved dates back into Date objects.
-    myAccount.transactions = data.transactions.map((transaction) => ({
-      ...transaction,
-      date: new Date(transaction.date),
-    }));
+    const restoredAccounts = [];
+    const accountNumbers = new Set();
 
-    // Recalculate and validate the restored balance.
-    let restoredBalanceCents = 0;
-
-    for (const transaction of myAccount.transactions) {
-      if (transaction.type === "deposit") {
-        restoredBalanceCents += transaction.amountCents;
-      } else {
-        restoredBalanceCents -= transaction.amountCents;
-      }
-
+    for (const savedAccount of data.accounts) {
       if (
-        !Number.isSafeInteger(restoredBalanceCents) ||
-        restoredBalanceCents < 0
+        typeof savedAccount.accountHolder !== "string" ||
+        savedAccount.accountHolder.trim() === "" ||
+        typeof savedAccount.accountNumber !== "string" ||
+        !/^\d{8}$/.test(savedAccount.accountNumber) ||
+        !["Savings", "Checking"].includes(savedAccount.accountType) ||
+        !Number.isFinite(Date.parse(savedAccount.dateCreated)) ||
+        !Array.isArray(savedAccount.transactions) ||
+        !savedAccount.transactions.every(isValidTransaction) ||
+        new Set(savedAccount.transactions.map((t) => t.id)).size !==
+          savedAccount.transactions.length ||
+        accountNumbers.has(savedAccount.accountNumber)
       ) {
-        console.error("Saved account data contains an invalid balance.");
-        myAccount.transactions = [];
-        myAccount.balanceCents = 0;
-        myAccount.nextTransactionId = 1;
+        console.error("Invalid or duplicate saved account.");
         return;
       }
+
+      const account = new BankAccount(
+        savedAccount.accountHolder,
+        savedAccount.accountNumber,
+        savedAccount.accountType
+      );
+
+      account.dateCreated = new Date(savedAccount.dateCreated);
+
+      account.transactions = savedAccount.transactions.map(
+        (transaction) => ({
+          ...transaction,
+          date: new Date(transaction.date),
+        })
+      );
+
+      let balanceCents = 0;
+
+      for (const transaction of account.transactions) {
+        if (transaction.type === "deposit") {
+          balanceCents += transaction.amountCents;
+        } else {
+          balanceCents -= transaction.amountCents;
+        }
+
+        if (
+          !Number.isSafeInteger(balanceCents) ||
+          balanceCents < 0
+        ) {
+          console.error("Invalid saved account balance.");
+          return;
+        }
+      }
+
+      const highestId = account.transactions.reduce(
+        (highest, transaction) => Math.max(highest, transaction.id),
+        0
+      );
+
+      if (!Number.isSafeInteger(highestId + 1)) {
+        console.error("Invalid transaction ID sequence.");
+        return;
+      }
+
+      account.balanceCents = balanceCents;
+      account.nextTransactionId = highestId + 1;
+
+      restoredAccounts.push(account);
+      accountNumbers.add(savedAccount.accountNumber);
     }
 
-    myAccount.balanceCents = restoredBalanceCents;
-
-    // Continue assigning unique transaction IDs.
-    const highestId = myAccount.transactions.reduce(
-      (highest, transaction) => Math.max(highest, transaction.id),
-      0,
-    );
-
-    if (!Number.isSafeInteger(highestId + 1)) {
-      console.error("Cannot safely generate the next transaction ID.");
-      myAccount.transactions = [];
-      myAccount.balanceCents = 0;
-      myAccount.nextTransactionId = 1;
+    if (
+      restoredAccounts.length === 0 ||
+      !restoredAccounts.some(
+        (account) =>
+          account.accountNumber === data.activeAccountNumber
+      )
+    ) {
+      console.error("Saved active account is invalid.");
       return;
     }
 
-    myAccount.nextTransactionId = highestId + 1;
+    accountManager.accounts = restoredAccounts;
+    accountManager.activeAccountNumber = data.activeAccountNumber;
+
+    myAccount = accountManager.getActiveAccount();
   } catch (error) {
     console.error("Could not load saved account data:", error);
   }
 }
 
+
 function saveAccountData() {
   const accountData = {
-    accountHolder: myAccount.accountHolder,
-    accountNumber: myAccount.accountNumber,
-    accountType: myAccount.accountType,
-    dateCreated: myAccount.dateCreated,
-    transactions: myAccount.transactions,
+    accounts: accountManager.getAllAccounts().map((account) => ({
+      accountHolder: account.accountHolder,
+      accountNumber: account.accountNumber,
+      accountType: account.accountType,
+      dateCreated: account.dateCreated,
+      transactions: account.transactions,
+    })),
+    activeAccountNumber: accountManager.activeAccountNumber,
   };
 
   localStorage.setItem(STORAGE_KEY, JSON.stringify(accountData));
@@ -159,8 +196,95 @@ const editAccountType = document.getElementById("editAccountType");
 const saveProfileBtn = document.getElementById("saveProfileBtn");
 const cancelProfileBtn = document.getElementById("cancelProfileBtn");
 
+// Multiple account management elements.
+const accountSelector = document.getElementById("accountSelector");
+const showCreateAccountBtn = document.getElementById("showCreateAccountBtn");
+const createAccountForm = document.getElementById("createAccountForm");
+const newAccountHolder = document.getElementById("newAccountHolder");
+const newAccountNumber = document.getElementById("newAccountNumber");
+const newAccountType = document.getElementById("newAccountType");
+const createAccountBtn = document.getElementById("createAccountBtn");
+const cancelCreateAccountBtn = document.getElementById("cancelCreateAccountBtn");
+
+// Display all accounts in the account selector.
+function renderAccountSelector() {
+  accountSelector.innerHTML = "";
+
+  accountManager.getAllAccounts().forEach((account) => {
+    const option = document.createElement("option");
+
+    option.value = account.accountNumber;
+    option.textContent =
+      `${account.accountHolder} - ${account.accountType} (${account.accountNumber})`;
+
+    accountSelector.appendChild(option);
+  });
+
+  accountSelector.value = accountManager.activeAccountNumber;
+}
+
+// Open the create account form.
+showCreateAccountBtn.addEventListener("click", () => {
+  createAccountForm.hidden = false;
+});
+
+// Cancel account creation.
+cancelCreateAccountBtn.addEventListener("click", () => {
+  createAccountForm.hidden = true;
+});
+
+// Create a new account.
+createAccountBtn.addEventListener("click", () => {
+  try {
+    const account = accountManager.createAccount(
+      newAccountHolder.value.trim(),
+      newAccountNumber.value.trim(),
+      newAccountType.value
+    );
+
+myAccount = accountManager.switchAccount(account.accountNumber);
+    renderAccountSelector();
+saveAccountData();
+render();
+    createAccountForm.hidden = true;
+
+    newAccountHolder.value = "";
+    newAccountNumber.value = "";
+    newAccountType.value = "Savings";
+
+    showStatus("Account created successfully.", "success");
+  } catch (error) {
+    showStatus(error.message, "error");
+  }
+});
+
+// Switch between accounts.
+accountSelector.addEventListener("change", () => {
+  try {
+    myAccount = accountManager.switchAccount(accountSelector.value);
+
+    saveAccountData();
+    render();
+  } catch (error) {
+    showStatus(error.message, "error");
+  }
+});
+
 // Display the account and transaction history.
 function render() {
+
+  // Update the active account profile.
+document.getElementById("accountHolder").textContent =
+  myAccount.accountHolder;
+
+document.getElementById("accountNumber").textContent =
+  myAccount.accountNumber;
+
+document.getElementById("accountType").textContent =
+  myAccount.accountType;
+
+document.getElementById("dateCreated").textContent =
+  myAccount.dateCreated.toLocaleDateString();
   balanceEl.textContent = fmtCents(myAccount.balanceCents);
 
   // Clear the old table rows before drawing them again.
@@ -451,6 +575,9 @@ sortTransactions.addEventListener("change", render);
 // Restore saved account data when the application starts.
 // Restore saved account data when the application starts.
 loadAccountData();
+
+// Display all available accounts.
+renderAccountSelector();
 
 // Display the restored account profile.
 document.getElementById("accountHolder").textContent =

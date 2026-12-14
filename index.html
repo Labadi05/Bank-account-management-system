@@ -19,7 +19,58 @@
       </div>
       <div class="acct-no">ACCT NO. 0042-118</div>
         </header>
+<!-- Multiple Account Management -->
+<section class="account-management">
+  <h2>My Accounts</h2>
 
+  <div class="form-group">
+    <label for="accountSelector">Select Account</label>
+    <select id="accountSelector"></select>
+  </div>
+
+  <button id="showCreateAccountBtn" type="button">
+    Create New Account
+  </button>
+</section>
+
+<!-- Create Account Form -->
+<section id="createAccountForm" class="edit-profile-form" hidden>
+  <h2>Create New Account</h2>
+
+  <div class="form-group">
+    <label for="newAccountHolder">Account Holder</label>
+    <input type="text" id="newAccountHolder" required>
+  </div>
+
+  <div class="form-group">
+    <label for="newAccountNumber">Account Number</label>
+    <input
+      type="text"
+      id="newAccountNumber"
+      maxlength="8"
+      pattern="[0-9]{8}"
+      required
+    >
+  </div>
+
+  <div class="form-group">
+    <label for="newAccountType">Account Type</label>
+    <select id="newAccountType">
+      <option value="Savings">Savings</option>
+      <option value="Checking">Checking</option>
+    </select>
+  </div>
+
+  <div class="form-actions">
+    <button id="createAccountBtn" type="button">
+      Create Account
+    </button>
+
+    <button id="cancelCreateAccountBtn" type="button">
+      Cancel
+    </button>
+  </div>
+</section>
     <section class="account-profile">
       <div class="profile-item">
         <span class="label">Account Holder</span>
